@@ -1,6 +1,82 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<!-- Google Analytics 4 (GA4) GoliveMarket -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P7B29P0H4R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-P7B29P0H4R');
+
+  (function () {
+    var inicio = Date.now();
+    var tempoEnviado = false;
+    var secoesVistas = {};
+
+    function evento(nome, parametros) {
+      if (typeof gtag === 'function') gtag('event', nome, parametros || {});
+    }
+
+    // Seções mais acessadas: conta uma vez por visita quando metade da seção aparece
+    var secoes = {
+      'jornada': 'secao_jornada',
+      'empresas': 'secao_empresas',
+      'momentos': 'secao_momentos',
+      'como-funciona': 'secao_como_funciona',
+      'o-que-muda': 'secao_vantagens',
+      'duvidas': 'secao_duvidas',
+      'contato': 'secao_contato',
+      'formulario': 'secao_contato'
+    };
+    if ('IntersectionObserver' in window) {
+      var observador = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          var nome = secoes[e.target.id];
+          if (e.isIntersecting && nome && !secoesVistas[nome]) {
+            secoesVistas[nome] = true;
+            evento(nome, { secao: e.target.id });
+          }
+        });
+      }, { threshold: 0.5 });
+      Object.keys(secoes).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) observador.observe(el);
+      });
+    }
+
+    // Conversões: clique no WhatsApp, clique no telefone, envio do formulário
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest ? e.target.closest('a') : null;
+      if (!link || !link.href) return;
+      if (/wa\.me|api\.whatsapp\.com|whatsapp/i.test(link.href)) {
+        evento('clique_whatsapp', { destino: 'whatsapp' });
+      } else if (link.href.indexOf('tel:') === 0) {
+        evento('clique_telefone', { destino: 'telefone' });
+      }
+    });
+    var form = document.getElementById('leadForm');
+    if (form) {
+      form.addEventListener('submit', function () {
+        evento('envio_formulario', { formulario: 'lead' });
+        evento('generate_lead', { formulario: 'lead' });
+      });
+    }
+
+    // Tempo total no site, enviado uma vez ao sair ou trocar de aba
+    function enviarTempo() {
+      if (tempoEnviado) return;
+      tempoEnviado = true;
+      var seg = Math.round((Date.now() - inicio) / 1000);
+      evento('tempo_no_site', { tempo_segundos: seg, value: seg });
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') enviarTempo();
+    });
+    window.addEventListener('pagehide', enviarTempo);
+  })();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
